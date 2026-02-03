@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: mtg_scorekeeper
+      POSTGRES_USER: mtg_user
+      POSTGRES_PASSWORD: mtg_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - mtg-network
+    
+  # Spring Boot Backend
+  backend:
+    build:
+      context: ./skp-spring-boot-docker
+      dockerfile: dockerfile
+    container_name: mtg-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mtg_scorekeeper
+      SPRING_DATASOURCE_USERNAME: mtg_user
+      SPRING_DATASOURCE_PASSWORD: mtg_password
+    depends_on:
+      - postgres_db
+    networks:
+      - mtg-network
+volumes:
+  postgres_data:
+    
+networks:
+  mtg-network:
+    driver: bridge
